@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Security Analysis Report - vulnerable_auth.java</title>
+    <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <style>
+        :root {
+            --google-blue: #1a73e8;
+            --google-red: #d93025;
+            --google-yellow: #f9ab00;
+            --google-green: #34a853;
+            --google-orange: #ea8600;
+            --surface: #ffffff;
+            --surface-variant: #f8f9fa;
+            --on-surface: #202124;
+            --on-surface-variant: #5f6368;
+            --outline: #dadce0;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Google Sans', 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 40px 20px;
+            color: var(--on-surface);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .card {
+            background: var(--surface);
+            border-radius: 16px;
+            box-shadow: 0 4px 24px rgba(0,0,0,0.12);
+            margin-bottom: 24px;
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #1a73e8 0%, #0d47a1 100%);
+            color: white;
+            padding: 32px 40px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .header-icon {
+            width: 64px;
+            height: 64px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .header-icon .material-icons {
+            font-size: 36px;
+        }
+
+        .header-content h1 {
+            font-size: 28px;
+            font-weight: 500;
+            margin-bottom: 8px;
+        }
+
+        .header-content p {
+            opacity: 0.9;
+            font-size: 14px;
+        }
+
+        .meta-bar {
+            display: flex;
+            gap: 32px;
+            padding: 20px 40px;
+            background: var(--surface-variant);
+            border-bottom: 1px solid var(--outline);
+            flex-wrap: wrap;
+        }
+
+        .meta-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .meta-item .material-icons {
+            color: var(--google-blue);
+            font-size: 20px;
+        }
+
+        .meta-label {
+            color: var(--on-surface-variant);
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .meta-value {
+            font-weight: 500;
+            font-size: 14px;
+        }
+
+        .risk-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-weight: 500;
+            font-size: 14px;
+            color: white;
+            background: #d93025;
+        }
+
+        .section {
+            padding: 32px 40px;
+        }
+
+        .section-title {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 20px;
+            font-weight: 500;
+            margin-bottom: 24px;
+            color: var(--on-surface);
+        }
+
+        .section-title .material-icons {
+            color: var(--google-blue);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+
+        th {
+            background: var(--surface-variant);
+            padding: 16px;
+            text-align: left;
+            font-weight: 500;
+            color: var(--on-surface-variant);
+            text-transform: uppercase;
+            font-size: 11px;
+            letter-spacing: 0.5px;
+            border-bottom: 2px solid var(--outline);
+        }
+
+        td {
+            padding: 16px;
+            border-bottom: 1px solid var(--outline);
+            vertical-align: top;
+        }
+
+        tr:hover {
+            background: var(--surface-variant);
+        }
+
+        .severity-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-weight: 500;
+            font-size: 12px;
+            white-space: nowrap;
+        }
+
+        .severity-critical {
+            background: #fce8e6;
+            color: #c5221f;
+        }
+
+        .severity-high {
+            background: #fef7e0;
+            color: #b06000;
+        }
+
+        .severity-medium {
+            background: #fef7e0;
+            color: #996800;
+        }
+
+        .severity-low {
+            background: #e6f4ea;
+            color: #137333;
+        }
+
+        .location-badge {
+            font-family: 'Roboto Mono', monospace;
+            background: #e8f0fe;
+            color: #1967d2;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 12px;
+        }
+
+        .cwe-badge {
+            font-family: 'Roboto Mono', monospace;
+            background: #f3e8fd;
+            color: #8430ce;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 12px;
+        }
+
+        .code-block {
+            background: #1e1e1e;
+            border-radius: 12px;
+            padding: 24px;
+            overflow-x: auto;
+            margin-top: 16px;
+        }
+
+        .code-block pre {
+            margin: 0;
+            font-family: 'Roboto Mono', monospace;
+            font-size: 13px;
+            line-height: 1.6;
+            color: #d4d4d4;
+        }
+
+        .code-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 12px;
+        }
+
+        .code-label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #9cdcfe;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .summary-card {
+            background: var(--surface-variant);
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .summary-count {
+            font-size: 36px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .summary-label {
+            font-size: 12px;
+            color: var(--on-surface-variant);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 24px;
+            background: var(--surface-variant);
+            color: var(--on-surface-variant);
+            font-size: 12px;
+        }
+
+        .footer a {
+            color: var(--google-blue);
+            text-decoration: none;
+        }
+
+        .google-logo {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            justify-content: center;
+            margin-top: 12px;
+        }
+
+        .google-logo span {
+            font-weight: 500;
+        }
+
+        .g-blue { color: #4285f4; }
+        .g-red { color: #ea4335; }
+        .g-yellow { color: #fbbc05; }
+        .g-green { color: #34a853; }
+
+        @media (max-width: 768px) {
+            .header { padding: 24px; }
+            .section { padding: 24px; }
+            .meta-bar { padding: 16px 24px; gap: 16px; }
+            th, td { padding: 12px 8px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="card">
+            <div class="header">
+                <div class="header-icon">
+                    <span class="material-icons">shield</span>
+                </div>
+                <div class="header-content">
+                    <h1>🛡️ Shift-Left Security Guardian</h1>
+                    <p>Automated Security Analysis Report</p>
+                </div>
+            </div>
+
+            <div class="meta-bar">
+                <div class="meta-item">
+                    <span class="material-icons">insert_drive_file</span>
+                    <div>
+                        <div class="meta-label">File</div>
+                        <div class="meta-value">vulnerable_auth.java</div>
+                    </div>
+                </div>
+                <div class="meta-item">
+                    <span class="material-icons">code</span>
+                    <div>
+                        <div class="meta-label">Language</div>
+                        <div class="meta-value">Java</div>
+                    </div>
+                </div>
+                <div class="meta-item">
+                    <span class="material-icons">schedule</span>
+                    <div>
+                        <div class="meta-label">Analyzed</div>
+                        <div class="meta-value">2026-02-12 09:58:37</div>
+                    </div>
+                </div>
+                <div class="meta-item">
+                    <span class="material-icons">speed</span>
+                    <div>
+                        <div class="meta-label">Risk Score</div>
+                        <div class="risk-badge">9/10 - Critical</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section">
+                <h2 class="section-title">
+                    <span class="material-icons">bug_report</span>
+                    Vulnerability Summary
+                </h2>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Severity</th>
+                            <th>Location</th>
+                            <th>Issue</th>
+                            <th>Type</th>
+                            <th>Description</th>
+                            <th>Recommended Fix</th>
+                        </tr>
+                    </thead>
+                    <tbody id="vulnTableBody">
+                            <tr>
+        <td><span class="severity-badge severity-low">🟢 🔴 CRITICAL</span></td>
+        <td><span class="location-badge">vulnerable_auth.java:11-13</span></td>
+        <td><strong>Hardcoded Database Credentials</strong></td>
+        <td><span class="cwe-badge">CWE-798</span></td>
+        <td>Database URL, username, and password are directly embedded in the source code, making them easily discoverable and exploitable.</td>
+        <td>Store sensitive credentials in environment variables or a secure configuration management system.</td>
+    </tr>
+    <tr>
+        <td><span class="severity-badge severity-low">🟢 🟠 HIGH</span></td>
+        <td><span class="location-badge">vulnerable_auth.java:23-25</span></td>
+        <td><strong>SQL Injection in Authentication</strong></td>
+        <td><span class="cwe-badge">CWE-89</span></td>
+        <td>User-supplied `username` and `password` are directly concatenated into the SQL query, allowing attackers to manipulate the query logic.</td>
+        <td>Use `PreparedStatement` with parameterized queries to prevent SQL injection.</td>
+    </tr>
+    <tr>
+        <td><span class="severity-badge severity-low">🟢 🟠 HIGH</span></td>
+        <td><span class="location-badge">vulnerable_auth.java:39</span></td>
+        <td><strong>SQL Injection in Profile Retrieval</strong></td>
+        <td><span class="cwe-badge">CWE-89</span></td>
+        <td>User-supplied `userId` is directly concatenated into the SQL query, making it vulnerable to SQL injection attacks.</td>
+        <td>Use `PreparedStatement` with parameterized queries to prevent SQL injection.</td>
+    </tr>
+    <tr>
+        <td><span class="severity-badge severity-low">🟢 🟠 HIGH</span></td>
+        <td><span class="location-badge">vulnerable_auth.java:16-17</span></td>
+        <td><strong>Hardcoded AWS API Keys</strong></td>
+        <td><span class="cwe-badge">CWE-798</span></td>
+        <td>AWS access and secret keys are hardcoded, which can lead to unauthorized access to AWS resources if compromised.</td>
+        <td>Store AWS credentials securely using environment variables, AWS Secrets Manager, or IAM roles.</td>
+    </tr>
+
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="section" style="border-top: 1px solid var(--outline);">
+                <h2 class="section-title">
+                    <span class="material-icons">verified</span>
+                    Secure Code Version
+                </h2>
+
+                <div class="code-block">
+                    <div class="code-header">
+                        <span class="code-label">
+                            <span class="material-icons" style="font-size: 16px;">lock</span>
+                            Remediated Code
+                        </span>
+                    </div>
+                    <pre>package com.example.auth;
+
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.PreparedStatement; // Import PreparedStatement
+import java.sql.ResultSet;
+import java.sql.Statement; // Still needed for some cases, but PreparedStatement preferred for queries
+
+public class UserAuthentication {
+    
+    // Database credentials - Retrieved from environment variables
+    private static final String DB_URL = System.getenv(&quot;DB_URL&quot;);
+    private static final String DB_USER = System.getenv(&quot;DB_USER&quot;);
+    private static final String DB_PASSWORD = System.getenv(&quot;DB_PASSWORD&quot;);
+    
+    // API keys - Retrieved from environment variables
+    private static final String AWS_ACCESS_KEY = System.getenv(&quot;AWS_ACCESS_KEY&quot;);
+    private static final String AWS_SECRET_KEY = System.getenv(&quot;AWS_SECRET_KEY&quot;);
+    
+    public boolean authenticateUser(String username, String password) {
+        try {
+            Connection conn = DriverManager.getConnection(DB_URL, DB_USER, DB_PASSWORD);
+            
+            // Use PreparedStatement to prevent SQL Injection
+            String query = &quot;SELECT * FROM users WHERE username = ? AND password = ?&quot;;
+            PreparedStatement pstmt = conn.prepareStatement(query);
+            pstmt.setString(1, username);
+            pstmt.setString(2, password);
+            
+            ResultSet rs = pstmt.executeQuery();
+            
+            return rs.next();
+        } catch (Exception e) {
+            e.printStackTrace();
+            return false;
+        }
+    }
+    
+    public String getUserProfile(String userId) {
+        try {
+            Connection conn = DriverManager.getConnection(DB_URL, DB_USER, DB_PASSWORD);
+            // Use PreparedStatement to prevent SQL Injection
+            String query = &quot;SELECT * FROM profiles WHERE user_id = ?&quot;;
+            PreparedStatement pstmt = conn.prepareStatement(query);
+            pstmt.setString(1, userId); // Assuming userId is a string, if it&#39;s an int, use pstmt.setInt(1, Integer.parseInt(userId));
+            ResultSet rs = pstmt.executeQuery();
+            
+            if (rs.next()) {
+                return rs.getString(&quot;profile_data&quot;);
+            }
+        } catch (Exception e) {
+            System.out.println(&quot;Error: &quot; + e.getMessage());
+        }
+        return null;
+    }
+}
+</pre>
+                </div>
+            </div>
+
+            <div class="footer">
+                <div>Generated by Shift-Left Security Guardian | Google ADK Hackathon 2026</div>
+                <div class="google-logo">
+                    <span>Powered by</span>
+                    <span class="g-blue">G</span><span class="g-red">o</span><span class="g-yellow">o</span><span class="g-blue">g</span><span class="g-green">l</span><span class="g-red">e</span>
+                    <span>Gemini</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
